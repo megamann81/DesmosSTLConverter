@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STL to Desmos</title>
+  <meta name="description" content="Turn any STL file into a text file of Desmos 3D triangles. Choose how many vertices to keep and simplify the mesh. Runs entirely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26 16 5l12 21z' fill='%232d70b3'/%3E%3Cpath d='M16 5v21' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>STL to Desmos</h1>
+    <button type="button" class="link" id="again" hidden>Choose another file</button>
+  </header>
+
+  <main>
+    <!-- Empty state -->
+    <section id="start" class="start" aria-labelledby="start-title">
+      <div class="drop" id="drop">
+        <h2 id="start-title">Drop an STL file here</h2>
+        <p>You get a text file of <code>triangle(…)</code> lines that Desmos 3D understands. Everything happens in your browser, and nothing is uploaded.</p>
+        <label class="btn primary" for="file">Choose a file</label>
+        <input type="file" id="file" accept=".stl,model/stl,application/sla" hidden>
+        <p class="error" id="error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <!-- Working state -->
+    <section id="work" class="work" hidden>
+      <div class="stage">
+        <canvas id="view" tabindex="0" aria-label="3D preview of the converted model. Drag to rotate, scroll to zoom, double-click to reset."></canvas>
+        <div class="progress" id="progress" hidden><div id="bar"></div></div>
+        <p class="readout" id="readout" aria-live="polite"></p>
+        <p class="hint-corner">Drag to rotate, scroll to zoom</p>
+      </div>
+
+      <form class="panel" id="panel" onsubmit="return false">
+        <p class="filename" id="filename"></p>
+
+        <fieldset>
+          <div class="row">
+            <label for="simplify" class="grow">Simplify mesh</label>
+            <input type="checkbox" id="simplify" role="switch" class="switch">
+          </div>
+          <div class="target" id="targetBox">
+            <label for="targetNum">Vertices to keep</label>
+            <div class="row">
+              <input type="range" id="targetRange" min="0" max="1000" step="1" aria-label="Vertices to keep, slider">
+              <input type="number" id="targetNum" min="4" step="1" inputmode="numeric">
+            </div>
+            <p class="small" id="originalInfo"></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <div class="field">
+            <label for="size">Size</label>
+            <div class="inline"><input type="number" id="size" min="0" step="any" value="10" inputmode="decimal"><span>units</span></div>
+            <p class="small">Longest side. Use 0 to keep the file’s own size.</p>
+          </div>
+
+          <div class="field">
+            <span class="label" id="upLabel">Up axis</span>
+            <div class="seg" role="radiogroup" aria-labelledby="upLabel">
+              <input type="radio" name="up" id="upZ" value="z" checked><label for="upZ">Z up</label>
+              <input type="radio" name="up" id="upY" value="y"><label for="upY">Y up</label>
+            </div>
+            <p class="small">Desmos 3D is Z up. Pick Y up if the model lies on its side.</p>
+          </div>
+
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="dlTxt">Download .txt</button>
+          <button type="button" class="btn" id="dlZip">Download .zip</button>
+        </div>
+        <p class="note" id="note" role="status" aria-live="polite"></p>
+
+        <details class="more">
+          <summary>More options</summary>
+          <div class="morebody">
+          <div class="row">
+              <label for="center" class="grow">Center on origin</label>
+              <input type="checkbox" id="center" role="switch" class="switch" checked>
+            </div>
+
+            <div class="field">
+              <label for="decimals">Decimals</label>
+              <select id="decimals">
+                <option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option>
+              </select>
+              <p class="small">Fewer decimals make smaller files.</p>
+            </div>
+
+            <div class="field">
+              <label for="perFile">Triangles per file</label>
+              <input type="number" id="perFile" min="1" step="1" value="500" inputmode="numeric">
+              <p class="small">Only used for the .zip, which is laid out for the importer.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="howto">
+          <summary>How to import into Desmos</summary>
+          <ol>
+            <li>Open <a href="https://www.desmos.com/3d" target="_blank" rel="noopener">desmos.com/3d</a> and press F12 to open the console.</li>
+            <li><button type="button" class="link" id="copyLoader">Copy the loader script</button>, paste it into the console and press Enter. If Chrome asks, type <code>allow pasting</code> first.</li>
+            <li>Click the blue <em>Load triangle files</em> button that appears and pick your .txt file or files.</li>
+          </ol>
+          <p class="small">Prefer the Python importer? See the README.</p>
+        </details>
+      </form>
+    </section>
+  </main>
+
+  <script src="src/stl.js"></script>
+  <script src="src/simplify.js"></script>
+  <script src="src/export.js"></script>
+  <script src="src/viewer.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
